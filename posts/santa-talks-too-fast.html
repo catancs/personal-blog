@@ -47,39 +47,81 @@
     <div class="post-content">
 
       <p>
-        <em>What I learned about AI voices, MP3 files and shipping four days before Christmas</em>
+        This one started with a letter. I wanted to make a website where Santa writes to your kid: you print the letter at home, your kid scans the code on it, and Santa reads it out loud, with their name in it. Four days before Christmas is late to have that idea finished, but that is when it went live.
       </p>
 
       <p>
-        I made a website where Santa writes your kid a letter. You print it, your kid scans the code on it &rarr; and Santa reads it out loud, with their name in it. I assumed the writing would be the hard part and the voice would be one API call. It was the other way around (of course).
+        I assumed the writing would be the hard part and the voice would be one API call. It was the other way around. Of course it was.
       </p>
 
       <p>
-        The first Santa I picked was scary. The second one was lovely for about three seconds and then sped up, like he had a flight to catch. My first thought was that I had picked a bad voice, so I went looking for another one, but the real problem was what I was asking of it. I was sending the whole letter in one go, and the longer the voice talks, the faster it gets.
+        It's called <strong>Kerstpost</strong>, and this is mostly the story of one old man who would not slow down.
+      </p>
+
+      <h2>The voice that had a flight to catch</h2>
+
+      <p>
+        The first Santa I picked was scary. The second one was lovely for about three seconds, and then he sped up. Not a little. He read the end of the letter like he had a flight to catch.
       </p>
 
       <p>
-        So now Santa never sees the whole letter. The code cuts it into pieces of whole sentences, at least 60 characters each, and he reads them one by one. Every piece starts at a calm pace again and ends before he gets the chance to rush. Even "cut it at the end of a sentence" is less innocent than it sounds, because a dot is not always the end of one &rarr; "3.5" has a dot in it, and so does a web address.
+        My first thought was that I had picked a bad voice, so I went looking for another one. That was the wrong problem. I was sending the whole letter in one request, and <em>the longer the voice talks, the faster it gets</em>. A different Santa would have rushed too.
       </p>
 
       <p>
-        Then you have a pile of small audio files that need to become one. The normal answer is a tool like ffmpeg, but an MP3 turns out to be just a long row of tiny frames, each about 26 milliseconds of sound. If all the pieces come from the same encoder with the same settings, you can put the frames one after the other and it plays. Between two pieces I add 16 silent frames, which is a bit under half a second &rarr; exactly the kind of pause an old man takes between two sentences. So Santa's breathing is 16 frames of nothing, and I'm more proud of that than I should be.
+        So now Santa never sees the whole letter. The code cuts it into pieces of whole sentences and he reads them one by one. A piece closes at the first sentence that ends after 60 characters, and a sentence longer than 300 gets cut at a comma, if it has one. Every piece starts at a calm pace again, and ends before he gets the chance to rush.
       </p>
 
       <p>
-        The writing was easier, but it needed more rules than I expected. The model gets the name of a child and a few lines from the parent, and it would love to fill in the rest. So Santa is not allowed to guess from a name whether it's a boy or a girl, he can't invent a brother or a sister, and he can't promise presents that aren't there. He also can't threaten anyone, which rules out a good part of the traditional Santa business model. Most of my prompt is a list of things a kind person would never do anyway, and I'm still not sure whether that says something about the models or about us.
+        Even "cut at the end of a sentence" is less innocent than it sounds, because a dot is not always the end of one. "3.5" has a dot in it, and so does a web address. The rule I ended up with only cuts where there is white space after the dot, so a cut can never land inside a word.
+      </p>
+
+      <h2>Breathing is sixteen frames of nothing</h2>
+
+      <p>
+        That fix creates a new problem: a pile of small audio files that need to become one.
       </p>
 
       <p>
-        And because this is a website for families, I didn't want to track anyone. I still wanted to know where visitors come from (guilty, I refresh that page a lot), so the browser only tells me its time zone, and I turn that into a country. Europe/Amsterdam &rarr; the Netherlands. It's a bit wrong for people who travel, and I can live with that.
+        The normal answer is a tool like ffmpeg, which can decode the pieces and encode them again. But an MP3 turns out to be a long row of tiny frames, each about 26 milliseconds of sound. If all the pieces come from the same encoder with the same settings, you can put the frames one after the other and it plays. No decoding, no extra program on the server.
+      </p>
+
+<pre><code>[ piece 1 ] [ 16 silent frames ] [ piece 2 ] [ 16 silent frames ] [ piece 3 ]</code></pre>
+
+      <p>
+        Sixteen silent frames is a bit under half a second, which is about the pause an old man takes between two sentences. So Santa's breathing is sixteen frames of nothing, and I'm more proud of that than I should be.
       </p>
 
       <p>
-        None of this is visible on the site. A parent sees a letter and a button, and a kid hears an old man who isn't in a hurry. I keep thinking about that, how much of the work goes into making something sound like nobody worked on it at all.
+        This only works because the pieces really are alike, so the code doesn't take that on trust. It checks each one as it comes in, and if the format is ever different it stops right there, before I pay for the rest of the letter.
+      </p>
+
+      <h2>What I decided</h2>
+
+      <p>
+        <strong>Santa is not allowed to guess.</strong> The model gets the name of a child and a few lines from the parent, and it would love to fill in the rest. So it can't guess from a name whether a child is a boy or a girl, it can't invent a brother or a sister, and it can't promise presents that aren't there. It also can't threaten anyone, which rules out a good part of the traditional Santa business model. Most of my prompt is a list of things a kind person would never do anyway.
       </p>
 
       <p>
-        It's here, in English and in Dutch, if you still need a letter this year: <a href="https://www.kerstmanpost.nl/en" target="_blank" rel="noopener">www.kerstmanpost.nl/en</a>
+        <strong>The parent has the last word.</strong> The letter is a draft until they say so. They can change every line before Santa reads any of it.
+      </p>
+
+      <p>
+        <strong>Nobody gets tracked.</strong> This is a website for families, but I still wanted to know where visitors come from (I refresh that page a lot). So the browser only tells me its time zone, and I turn that into a country. Europe/Amsterdam becomes the Netherlands.
+      </p>
+
+      <h2>The edges</h2>
+
+      <p>
+        The country count is wrong for anyone who is travelling, and I can live with that. Santa reads every piece without hearing the one before it, so he can't build up to anything over a whole letter. And joining frames like this works for my files, from one encoder with one setting. It is not a way to join any two MP3s you find.
+      </p>
+
+      <p>
+        None of this is visible on the site. A parent sees a letter and a button, and a kid hears an old man who isn't in a hurry. It's strange how much of the work went into making it sound like nobody worked on it at all.
+      </p>
+
+      <p>
+        It's at <a href="https://www.kerstmanpost.nl/en" target="_blank" rel="noopener">www.kerstmanpost.nl</a>, in English and in Dutch, if you still need a letter this year. Santa has time.
       </p>
 
     </div>
