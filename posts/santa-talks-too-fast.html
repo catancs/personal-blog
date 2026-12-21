@@ -86,7 +86,11 @@
         The normal answer is a tool like ffmpeg, which can decode the pieces and encode them again. But an MP3 turns out to be a long row of tiny frames, each about 26 milliseconds of sound. If all the pieces come from the same encoder with the same settings, you can put the frames one after the other and it plays. No decoding, no extra program on the server.
       </p>
 
-<pre><code>[ piece 1 ] [ 16 silent frames ] [ piece 2 ] [ 16 silent frames ] [ piece 3 ]</code></pre>
+<pre><code>piece 1
+16 silent frames
+piece 2
+16 silent frames
+piece 3</code></pre>
 
       <p>
         Sixteen silent frames is a bit under half a second, which is about the pause an old man takes between two sentences. So Santa's breathing is sixteen frames of nothing, and I'm more proud of that than I should be.
