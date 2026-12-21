@@ -8,7 +8,7 @@ A place where I share what I'm working on, write about things I find interesting
 
 If you want to get in touch or learn more about what I do, everything is on the site.
 
-[![Website](https://img.shields.io/badge/Visit_Site-0B2E33?style=for-the-badge&logo=googlechrome&logoColor=B8E3E9)](https://catancs.github.io/personal-blog)
+[![Website](https://img.shields.io/badge/Visit_Site-0B2E33?style=for-the-badge&logo=googlechrome&logoColor=B8E3E9)](https://www.catancs-blog.me)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0B2E33?style=for-the-badge&logo=linkedin&logoColor=B8E3E9)](https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/)
 [![GitHub](https://img.shields.io/badge/GitHub-0B2E33?style=for-the-badge&logo=github&logoColor=B8E3E9)](https://github.com/catancs)
 

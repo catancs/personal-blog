@@ -222,7 +222,7 @@
         </p>
 
         <p>
-          Both SDKs default to <strong>fail-open</strong>. If the daemon is down, the API call still goes through; you just don't get policy enforcement. That's the right default for "I added Spendwall to my agent" not to mean "my agent stopped working." There's a per-call <code>mode="strict"</code> override and an env-var override for compliance customers who'd rather fail-closed.
+          Both SDKs default to <strong>fail-open</strong>. If the daemon is down, the API call still goes through; you just don't get policy enforcement. That's the right default for "I added Spendwall to my agent" not to mean "my agent stopped working." The default mode only observes. Pass <code>mode="enforce"</code> to <code>wrap()</code>, or set <code>SPENDWALL_MODE=enforce</code>, and blocked calls raise an error instead.
         </p>
 
         <p>
@@ -296,7 +296,7 @@
         </p>
 
         <p>
-          Repo is at <a href="https://github.com/catancs/spendwall">github.com/catancs/spendwall</a>. <code>brew install catancs/tap/spendwall</code>, <code>spendwall init</code>, <code>spendwall start</code>, <code>spendwall panel</code>, that's the whole onboarding for the local mode. SDKs are <code>pip install spendwall</code> and <code>npm install spendwall</code>.
+          Repo is at <a href="https://github.com/catancs/spendwall">github.com/catancs/spendwall</a>. <code>brew install catancs/tap/spendwall catancs/tap/spendwall-daemon</code>, <code>spendwall init</code>, <code>spendwall start</code>, <code>spendwall panel</code>, that's the whole onboarding for the local mode. SDKs are <code>pip install spendwall</code> and <code>npm install @spendwall/client</code>.
         </p>
       </div>
 
@@ -348,7 +348,7 @@
         </p>
 
         <p>
-          <strong>Fail-closed-on-policy-unavailable.</strong> The fail-open default I argued for in week two stays. But there's now a config flag (<code>policy.fail_mode = "closed"</code>) that flips the behavior at the daemon level for compliance customers who explicitly want the opposite. Strict mode at the SDK edge plus fail-closed at the engine. The two overrides compose: strict callers get hard refusals when the engine is unavailable, lax callers fail-open or fail-closed depending on the daemon-level switch.
+          <strong>Fail-closed-on-policy-unavailable.</strong> The fail-open default I argued for in week two stays. But there's now a config flag (<code>proxy_on_policy_unavailable = false</code> under <code>[fail_open]</code>) that flips the behavior at the daemon level for compliance customers who explicitly want the opposite. Strict mode at the SDK edge plus fail-closed at the engine. The two overrides compose: strict callers get hard refusals when the engine is unavailable, lax callers fail-open or fail-closed depending on the daemon-level switch.
         </p>
 
         <h2>Health and doctor</h2>
@@ -378,6 +378,8 @@
       <div class="footer-links">
         <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
       </div>
     </div>
   </footer>

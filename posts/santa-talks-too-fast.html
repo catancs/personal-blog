@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <meta name="theme-color" content="#f7fafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1f22" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+  <title>Santa talks too fast - Catalin-Stefan Niculescu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="../index.html" class="nav-name">catalin niculescu</a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projects.html">Projects</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../contact.html">Contact</a></li>
+        <li class="nav-toggle-li">
+          <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <a href="../index.html" class="post-back">&larr; Back to home</a>
+
+    <h1 style="font-size: 1.8rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 0.5rem;">Santa talks too fast</h1>
+
+    <div class="post-meta">
+      <span>21 December 2026</span>
+      <a href="https://www.kerstmanpost.nl/en" target="_blank" rel="noopener">Visit the site &rarr;</a>
+    </div>
+
+    <div class="post-content">
+
+      <p>
+        <em>What I learned about AI voices, MP3 files and shipping four days before Christmas</em>
+      </p>
+
+      <p>
+        I made a website where Santa writes your kid a letter. You print it, your kid scans the code on it &rarr; and Santa reads it out loud, with their name in it. I assumed the writing would be the hard part and the voice would be one API call. It was the other way around (of course).
+      </p>
+
+      <p>
+        The first Santa I picked was scary. The second one was lovely for about three seconds and then sped up, like he had a flight to catch. My first thought was that I had picked a bad voice, so I went looking for another one, but the real problem was what I was asking of it. I was sending the whole letter in one go, and the longer the voice talks, the faster it gets.
+      </p>
+
+      <p>
+        So now Santa never sees the whole letter. The code cuts it into pieces of whole sentences, at least 60 characters each, and he reads them one by one. Every piece starts at a calm pace again and ends before he gets the chance to rush. Even "cut it at the end of a sentence" is less innocent than it sounds, because a dot is not always the end of one &rarr; "3.5" has a dot in it, and so does a web address.
+      </p>
+
+      <p>
+        Then you have a pile of small audio files that need to become one. The normal answer is a tool like ffmpeg, but an MP3 turns out to be just a long row of tiny frames, each about 26 milliseconds of sound. If all the pieces come from the same encoder with the same settings, you can put the frames one after the other and it plays. Between two pieces I add 16 silent frames, which is a bit under half a second &rarr; exactly the kind of pause an old man takes between two sentences. So Santa's breathing is 16 frames of nothing, and I'm more proud of that than I should be.
+      </p>
+
+      <p>
+        The writing was easier, but it needed more rules than I expected. The model gets the name of a child and a few lines from the parent, and it would love to fill in the rest. So Santa is not allowed to guess from a name whether it's a boy or a girl, he can't invent a brother or a sister, and he can't promise presents that aren't there. He also can't threaten anyone, which rules out a good part of the traditional Santa business model. Most of my prompt is a list of things a kind person would never do anyway, and I'm still not sure whether that says something about the models or about us.
+      </p>
+
+      <p>
+        And because this is a website for families, I didn't want to track anyone. I still wanted to know where visitors come from (guilty, I refresh that page a lot), so the browser only tells me its time zone, and I turn that into a country. Europe/Amsterdam &rarr; the Netherlands. It's a bit wrong for people who travel, and I can live with that.
+      </p>
+
+      <p>
+        None of this is visible on the site. A parent sees a letter and a button, and a kid hears an old man who isn't in a hurry. I keep thinking about that, how much of the work goes into making something sound like nobody worked on it at all.
+      </p>
+
+      <p>
+        It's here, in English and in Dutch, if you still need a letter this year: <a href="https://www.kerstmanpost.nl/en" target="_blank" rel="noopener">www.kerstmanpost.nl/en</a>
+      </p>
+
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>&copy; 2026 Catalin-Stefan Niculescu</span>
+      <div class="footer-links">
+        <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+
+</body>
+</html>

@@ -79,11 +79,11 @@
             <line x1="20" y1="64" x2="206" y2="64" stroke="#4F7C82" stroke-width="1.5"/>
             <text x="36" y="44" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#4F7C82">01</text>
             <text x="113" y="45" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#0B2E33">Structured stdout</text>
-            <text x="113" y="92" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0B2E33" font-weight="600">when piped</text>
-            <text x="113" y="108" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">JSON / NDJSON</text>
+            <text x="113" y="92" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0B2E33" font-weight="600">lists</text>
+            <text x="113" y="108" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">NDJSON</text>
             <line x1="50" y1="124" x2="176" y2="124" stroke="#d4e4e6" stroke-width="1"/>
-            <text x="113" y="144" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0B2E33" font-weight="600">when TTY</text>
-            <text x="113" y="160" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">human-readable table</text>
+            <text x="113" y="144" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0B2E33" font-weight="600">single results</text>
+            <text x="113" y="160" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">one JSON object</text>
             <line x1="50" y1="176" x2="176" y2="176" stroke="#d4e4e6" stroke-width="1"/>
             <text x="113" y="200" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="10" fill="#0B2E33">no <tspan font-family="'JetBrains Mono', monospace">--json</tspan> flag</text>
             <text x="113" y="216" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="10" fill="#0B2E33">needed by the agent</text>
@@ -130,7 +130,7 @@
         </figure>
 
         <p>
-          <strong>Stable, structured output by default.</strong> When stdout is piped or redirected, every command emits JSON or NDJSON. When stdout is a TTY, output is human-readable. The agent doesn't have to ask for <code>--json</code>, it gets it because it's piping. A human running <code>canva list</code> in their terminal still gets a pretty table.
+          <strong>Stable, structured output by default.</strong> A command that returns one thing prints a JSON object; lists come as NDJSON, one object per line. The agent never has to ask for <code>--json</code>, because there is no other mode.
         </p>
 
         <p>
@@ -173,11 +173,11 @@
         <h2>OAuth 2.0 PKCE, not API keys</h2>
 
         <p>
-          Canva Connect doesn't really have a happy path for static API keys outside of partner programs. So <code>canva login</code> runs a proper OAuth 2.0 PKCE flow: it spins up a localhost callback, opens the browser, waits for the redirect, exchanges the code for an access and refresh token, and stores them in the OS keychain (with a config-file fallback for headless environments).
+          Canva Connect doesn't really have a happy path for static API keys outside of partner programs. So <code>canva login</code> runs a proper OAuth 2.0 PKCE flow: it spins up a localhost callback, opens the browser, waits for the redirect, exchanges the code for an access and refresh token, and stores them in a <code>token.json</code> file that only your user can read.
         </p>
 
         <p>
-          PKCE means there's no client secret on disk. Tokens get rotated automatically when they hit 90% of their TTL. <code>canva logout</code> wipes both the keychain entry and the SQLite cache so the next user of the machine doesn't inherit anything.
+          PKCE means there's no client secret on disk. Tokens get rotated automatically when they expire. <code>canva logout</code> wipes both the token file and the SQLite cache so the next user of the machine doesn't inherit anything.
         </p>
 
         <h2>Idempotency for create</h2>
@@ -187,7 +187,7 @@
         </p>
 
         <p>
-          So the create command takes an optional <code>--idempotency-key</code>. If you don't pass one, canvacli generates a content-hashed key from the template ID plus the autofill JSON and uses that. Two identical creates within the dedup window collapse to one design. The agent doesn't have to think about it.
+          So the create command takes an optional <code>--idempotency-key</code>. Repeat a create with the same key and arguments and you get the cached result, not a second design. Without a key there is no protection.
         </p>
 
         <h2>What I deliberately didn't build</h2>
@@ -243,7 +243,7 @@ canva list --limit 5</code></pre>
         </p>
 
         <p>
-          <strong>MCP server mode.</strong> The morning post made a big deal about <code>canva schema --full</code>, drop the schema into the agent's context once and it can drive the CLI. That works, but it's the long way around. <code>canva mcp serve</code> spawns a stdio MCP server that exposes <code>canva_whoami</code>, <code>canva_list</code>, <code>canva_folders</code>, <code>canva_export</code>, <code>canva_sql</code>, and <code>canva_schema</code> as first-class tools. Add it to <code>~/.claude/mcp.json</code> or your Cursor config and the agent picks them up natively. No shelling out. No <code>--help</code>. No schema-priming. Just tools.
+          <strong>MCP server mode.</strong> The morning post made a big deal about <code>canva schema --full</code>, drop the schema into the agent's context once and it can drive the CLI. That works, but it's the long way around. <code>canva mcp serve</code> spawns a stdio MCP server that exposes <code>canva_whoami</code>, <code>canva_list</code>, <code>canva_folders</code>, <code>canva_export</code>, <code>canva_sql</code>, and <code>canva_schema</code> as first-class tools. Run <code>claude mcp add canva -- canva mcp serve</code>, or add it to your Cursor config, and the agent picks them up natively. No shelling out. No <code>--help</code>. No schema-priming. Just tools.
         </p>
 
         <p>
@@ -251,7 +251,7 @@ canva list --limit 5</code></pre>
         </p>
 
         <p>
-          <strong>Embedded credentials via ldflags.</strong> The morning version of <code>canva login</code> required users to register their own Canva developer app and set <code>CANVA_CLIENT_ID</code> / <code>CANVA_CLIENT_SECRET</code>. That's the kind of friction that kills adoption. <code>goreleaser</code> now embeds my registered app's credentials at build time via Go's <code>-ldflags="-X"</code>. Users get <code>brew install</code>, <code>canva login</code>, done. Custom credentials are still respected if you set the env vars; the embedded ones are the fallback.
+          <strong>Embedded credentials via ldflags.</strong> The morning version of <code>canva login</code> required users to register their own Canva developer app and set <code>CANVA_CLIENT_ID</code> / <code>CANVA_CLIENT_SECRET</code>. That's the kind of friction that kills adoption. <code>goreleaser</code> now embeds my registered app's credentials at build time via Go's <code>-ldflags="-X"</code>. Users get <code>brew install</code>, <code>canva login</code>, done. The env vars are only used in builds without embedded credentials.
         </p>
 
         <p>
@@ -269,7 +269,7 @@ canva list --limit 5</code></pre>
         </p>
 
         <p>
-          <strong>Pattern A: sync and search.</strong> Two commands held the rest of the design together. <code>canva sync</code> walks the entire account in one go (designs, folders, templates, comment threads, assets) and pours it into the local SQLite cache. First sync takes 30 to 60 seconds for a typical account; subsequent syncs are incremental via cursor. <code>canva search "annual report"</code> hits an FTS5 full-text index across the cache with BM25 ranking and returns matches in milliseconds, NDJSON-shaped. The read handle is a separate SQLite connection in <code>query_only</code> mode, same engine-level safety as <code>canva sql</code>.
+          <strong>Pattern A: sync and search.</strong> Two commands held the rest of the design together. <code>canva sync</code> walks the entire account in one go (designs, folders, templates, comment threads, assets) and pours it into the local SQLite cache. A sync takes 30 to 60 seconds for a typical account, and later syncs walk everything again. <code>canva search "annual report"</code> hits an FTS5 full-text index across the cache with BM25 ranking and returns matches in milliseconds, NDJSON-shaped. The read handle is a separate SQLite connection in <code>query_only</code> mode, same engine-level safety as <code>canva sql</code>.
         </p>
 
         <p>
@@ -297,7 +297,7 @@ canva list --limit 5</code></pre>
         </p>
 
         <p>
-          v2.0.0 is on the Homebrew tap, the GitHub releases page has signed binaries, and the CHANGELOG covers the v1.1 → v2.0 jump in detail. As far as I'm concerned the tool is feature-complete for what I set out to build today; the next post will be when somebody hits a class of problem I hadn't designed for.
+          v2.0.0 is on the Homebrew tap, the GitHub releases page has binaries with checksums, and the CHANGELOG covers the v1.1 → v2.0 jump in detail. As far as I'm concerned the tool is feature-complete for what I set out to build today; the next post will be when somebody hits a class of problem I hadn't designed for.
         </p>
       </div>
 
@@ -311,6 +311,8 @@ canva list --limit 5</code></pre>
       <div class="footer-links">
         <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
       </div>
     </div>
   </footer>

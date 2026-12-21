@@ -73,7 +73,7 @@
       <h2>How the estimation works</h2>
 
       <p>
-        I didn't want meter to be expensive to run (that would kind of defeat the purpose). So the estimation pipeline has three layers. The first two are free: one does keyword scoring and repo size analysis, the other checks your history for similar past tasks using trigram matching. Only if those two can't agree does it fire off a quick call to Haiku for a one-word complexity classification. That call costs about $0.0001.
+        I didn't want meter to be expensive to run (that would kind of defeat the purpose). So the estimation pipeline has three layers. The first two are free: one does keyword scoring and repo size analysis, the other checks your history for similar past tasks using trigram matching. Only if the first isn't confident and the second finds nothing similar does it fire off a quick call to Haiku for a one-word complexity classification. That call costs about $0.0001.
       </p>
 
       <p>
@@ -81,7 +81,7 @@
       </p>
 
       <figure class="post-diagram">
-        <svg viewBox="0 0 620 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer estimation cascade: keyword scoring, trigram history match, Haiku LLM fallback for rare disagreement cases">
+        <svg viewBox="0 0 620 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer estimation cascade: keyword scoring, trigram history match, Haiku LLM fallback when neither is sure">
           <defs>
             <marker id="mtr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="#4F7C82"/>
@@ -104,7 +104,7 @@
 
           <!-- Dashed arrow into Layer 3 + inline label -->
           <line x1="310" y1="168" x2="310" y2="210" stroke="#4F7C82" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mtr-arr)"/>
-          <text x="320" y="192" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">fires only when 1 + 2 disagree</text>
+          <text x="320" y="192" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">fires only when 1 + 2 can't tell</text>
 
           <!-- Layer 3 (dashed border = rare path) -->
           <rect x="130" y="212" width="360" height="58" rx="6" fill="#ffffff" stroke="#4F7C82" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -129,7 +129,7 @@
       </p>
 
       <p>
-        For interactive sessions, meter hooks into Claude Code's native <a href="https://docs.anthropic.com/en/docs/claude-code/hooks">hook system</a>. There's a <code>UserPromptSubmit</code> hook that runs the estimation pipeline every time you submit a prompt, and a statusline integration that displays the result in Claude Code's bottom bar.
+        For interactive sessions, meter hooks into Claude Code's native <a href="https://docs.anthropic.com/en/docs/claude-code/hooks">hook system</a>. There's a <code>UserPromptSubmit</code> hook that makes a quick estimate from keywords and repo size every time you submit a prompt (the full three layers run for one-shot commands), and a statusline integration that displays the result in Claude Code's bottom bar.
       </p>
 
       <p>
@@ -156,7 +156,7 @@
 meter init</code></pre>
 
       <p>
-        That's it. <code>meter init</code> detects your shell, finds the real <code>claude</code> binary, sets up a transparent shim, installs estimation hooks into Claude Code, and writes your config. From that point on, every <code>claude</code> invocation runs through meter automatically.
+        Then restart your terminal. That's it. <code>meter init</code> detects your shell, finds the real <code>claude</code> binary, sets up a transparent shim, installs estimation hooks into Claude Code, and writes your config. From that point on, every <code>claude</code> invocation runs through meter automatically.
       </p>
 
       <h2>Why I'm sharing this</h2>
@@ -179,6 +179,8 @@ meter init</code></pre>
       <div class="footer-links">
         <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
       </div>
     </div>
   </footer>

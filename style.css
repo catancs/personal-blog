@@ -319,7 +319,7 @@ section {
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
-  min-width: 7.5rem;
+  min-width: 8.8rem;
 }
 
 .post-title {
@@ -494,21 +494,6 @@ section {
   font-weight: 600;
 }
 
-.work-with-me {
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  padding: 1.5rem 1.8rem;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-}
-
-.work-with-me h2 {
-  color: var(--accent);
-}
-
-.work-with-me p {
-  color: var(--text);
-}
-
 /* === Contact === */
 .contact-list {
   display: flex;
@@ -592,6 +577,7 @@ section {
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   font-family: 'JetBrains Mono', monospace;
+  overflow-wrap: anywhere;
 }
 
 .post-content pre {

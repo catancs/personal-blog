@@ -47,7 +47,7 @@
     <div class="post-content">
 
       <p>
-        It started with the same book. Again. Two of the last things I put here, <a href="eg-walker-richtext.html">a rich-text CRDT</a> and <a href="automerge-fork-contribution.html">a first pull request to Automerge</a>, both came out of Martin Kleppmann's <a href="https://dataintensive.net/" target="_blank" rel="noopener"><em>Designing Data-Intensive Applications</em></a> and the collaborative-editing rabbit hole it dropped me into. This one comes from the same book, but the far end of it: the final chapter, where Kleppmann (and, in the second edition, Chris Riccomini) stops describing how data systems work and starts arguing about how they ought to. One of those arguments wouldn't leave me alone. He calls it <em>trust, but verify</em>.
+        It started with the same book. Again. Two of the last things I put here, <a href="eg-walker-richtext.html">a rich-text CRDT</a> and <a href="automerge-fork-contribution.html">a first pull request to Automerge</a>, both came out of Martin Kleppmann's <a href="https://dataintensive.net/" target="_blank" rel="noopener"><em>Designing Data-Intensive Applications</em></a> and the collaborative-editing rabbit hole it dropped me into. This one comes from the same book, but the far end of it: the closing chapters, where Kleppmann (and, in the second edition, Chris Riccomini) stops describing how data systems work and starts arguing about how they ought to. One of those arguments wouldn't leave me alone. He calls it <em>trust, but verify</em>.
       </p>
 
       <p>
@@ -139,7 +139,7 @@
       </p>
 
       <p>
-        So I fixed them. The float renderer now rebuilds the exact value from a double's bits and rounds it the same way C does, so Postgres, DuckDB and Python agree to the last digit and a float comparison is genuinely exact. Composite and string keys now prune like integer keys. Updates inside the grace window stop crying wolf. And the scenarios that caught the bugs are committed in the repo and run in CI on every push, against a real Postgres, so the next regression turns the badge red instead of shipping quietly. Making the float comparison stricter was only safe <em>because</em> the cross-engine check now reruns on every commit. The tests are what let me be bold.
+        So I fixed them. The float renderer now rebuilds the exact value from a double's bits and rounds it the same way C does, so Postgres, DuckDB and Python agree to the last digit and a float comparison is genuinely exact. Composite and string keys now prune like integer keys. Updates inside the grace window stop crying wolf. And the scenarios are committed in the repo: CI runs most of them on DuckDB on every push, plus the connector tests and the demo against a real Postgres, so the next regression turns the badge red instead of shipping quietly. Making the float comparison stricter was only safe <em>because</em> the cross-engine check now reruns on every commit. The tests are what let me be bold.
       </p>
 
       <h2>What I decided</h2>
@@ -177,6 +177,8 @@ driftwatch run -c driftwatch.yaml</code></pre>
       <div class="footer-links">
         <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
       </div>
     </div>
   </footer>

@@ -47,6 +47,10 @@
     <div class="post-content">
 
       <p>
+        <em>Corrected on 21 December 2026: an earlier version said the relay never sees plaintext, described the key exchange wrongly, and mentioned push notifications that aren't working yet.</em>
+      </p>
+
+      <p>
         I've been using <a href="https://docs.mistral.ai/mistral-vibe/introduction">Mistral's Vibe CLI</a> for a while now. It's a coding agent that lives in your terminal: you point it at a project and it starts working, the same loop as Claude Code or Codex, but Mistral's take on it.
       </p>
 
@@ -69,7 +73,7 @@
       </p>
 
       <p>
-        Send messages into the running session, watch tool calls stream in with collapsible detail cards, approve or deny permission prompts, and get a push notification when the agent is blocked on you. The desktop session keeps running where it always did. The phone is just a remote control for it.
+        Send messages into the running session, watch tool calls stream in with collapsible detail cards, and approve or deny permission prompts. The desktop session keeps running where it always did. The phone is just a remote control for it.
       </p>
 
       <h2>How it's wired up</h2>
@@ -88,7 +92,7 @@
         I'll be honest: the boring reason for splitting it like this is that Expo's Metro bundler and a Node CLI have nothing in common, and forcing them to share a single <code>tsconfig</code> was making my life worse than the duplication ever could. Three runtimes, one shared types package, one source of truth.
       </p>
 
-      <h2>The part I actually care about: the relay sees nothing</h2>
+      <h2>The part I actually care about: what the relay can see</h2>
 
       <p>
         The interesting design question on something like this isn't "how do you relay messages." It's "what does the relay get to know."
@@ -99,7 +103,7 @@
       </p>
 
       <p>
-        So Vibe Mobile uses a <strong>blind relay</strong>. The server forwards opaque blobs and stores opaque blobs. It never sees plaintext.
+        So Vibe Mobile uses a <strong>blind relay</strong>. The server stores the conversation as opaque blobs it can't read. There are two exceptions today: a live permission request passes through with the tool name and its input readable, and the path of your project folder is stored in clear.
       </p>
 
       <p>
@@ -107,15 +111,15 @@
       </p>
 
       <p>
-        When the desktop agent starts a session it generates a random 32-byte AES key, the <strong>data key</strong>. This is the only key that can read the session's messages. The phone has its own X25519 keypair stored on-device; its public key reaches the desktop agent through the QR code at pairing time. The desktop then wraps the data key for the phone using libsodium's <code>crypto_box_seal</code> (a sealed-box construction over X25519), and the wrapped key travels through the relay to the phone, which unwraps it locally with its secret key.
+        When the desktop agent starts a session it generates a random 32-byte AES key, the <strong>data key</strong>. This is the only key that can read the session's messages. The desktop agent also has an X25519 keypair. It wraps the data key with libsodium's <code>crypto_box_seal</code> (a sealed-box construction over X25519) and leaves the wrapped key with the relay. The QR code carries the secret key to the phone, which unwraps the data key locally. So treat that QR code like a password.
       </p>
 
       <p>
-        From then on, every message in either direction is AES-256-GCM with that data key, with a fresh 12-byte random nonce per message. The relay sees <code>version || nonce || ciphertext+tag</code>, base64'd, and nothing else.
+        From then on, every stored message is AES-256-GCM with that data key, with a fresh 12-byte nonce per message. For those messages the relay sees <code>version || nonce || ciphertext+tag</code>, base64'd.
       </p>
 
       <figure class="post-diagram">
-        <svg viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blind relay encryption: desktop and phone encrypt end-to-end with AES-256-GCM; the relay only ever holds opaque ciphertext">
+        <svg viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blind relay encryption: desktop and phone encrypt end-to-end with AES-256-GCM; the relay stores messages as opaque ciphertext">
           <defs>
             <marker id="vm-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="#4F7C82"/>
@@ -135,7 +139,7 @@
           <!-- Relay (blind) -->
           <rect x="230" y="50" width="160" height="120" rx="6" fill="#ffffff" stroke="#4F7C82" stroke-width="1.5"/>
           <text x="310" y="78" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="14" font-weight="600" fill="#0B2E33">Relay (blind)</text>
-          <text x="310" y="100" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">forwards opaque bytes</text>
+          <text x="310" y="100" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" fill="#4F7C82">stores opaque bytes</text>
           <!-- Redacted-block visualization -->
           <g opacity="0.7">
             <rect x="248" y="116" width="14" height="10" rx="1.5" fill="#4F7C82"/>
@@ -146,7 +150,7 @@
             <rect x="338" y="116" width="14" height="10" rx="1.5" fill="#4F7C82"/>
             <rect x="356" y="116" width="14" height="10" rx="1.5" fill="#4F7C82"/>
           </g>
-          <text x="310" y="148" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">no plaintext, no keys</text>
+          <text x="310" y="148" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">can't read messages</text>
 
           <!-- Phone -->
           <rect x="420" y="50" width="160" height="120" rx="6" fill="#ffffff" stroke="#4F7C82" stroke-width="1.5"/>
@@ -169,9 +173,9 @@
           <rect x="120" y="200" width="380" height="84" rx="6" fill="rgba(79, 124, 130, 0.10)" stroke="#4F7C82" stroke-width="1.5"/>
           <text x="310" y="224" text-anchor="middle" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#0B2E33">on the wire</text>
           <text x="310" y="248" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" fill="#0B2E33">version || nonce(12) || ciphertext+tag</text>
-          <text x="310" y="270" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">everything the relay ever holds, base64-encoded</text>
+          <text x="310" y="270" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#4F7C82" font-style="italic">how each message is stored, base64-encoded</text>
         </svg>
-        <figcaption class="post-diagram-caption">Blind relay, plaintext lives only on the two endpoints; the relay's database can leak without leaking the messages.</figcaption>
+        <figcaption class="post-diagram-caption">Stored messages are readable only on the two endpoints; the relay's database can leak without leaking them.</figcaption>
       </figure>
 
       <p>
@@ -179,26 +183,21 @@
       </p>
 
       <p>
-        The surface that remains is metadata, session IDs, timestamps, message sizes. That's the honest answer. If you need even that surface gone, the relay is small enough that you can self-host it on Fly or Railway, set <code>DATABASE_URL</code> and <code>AUTH_SECRET</code>, and call it a day.
+        The surface that remains is live permission requests, the project path, and metadata: session IDs, timestamps, message sizes. That's the honest answer. If you need even that surface gone, the relay is small enough that you can self-host it on Fly or Railway, set <code>DATABASE_URL</code> and <code>AUTH_SECRET</code>, and call it a day.
       </p>
 
       <h2>Where it is right now</h2>
 
       <p>
-        The iOS app is in review with Apple as I write this. I'll edit this post with a TestFlight or App Store link the moment it lands.
+        The app is not in the App Store. You can run it yourself from the repo.
       </p>
 
       <p>
         The repo lives at <a href="https://github.com/catancs/vibe-mobile">github.com/catancs/vibe-mobile</a>. If you have Node 22+, pnpm, and Postgres, you can clone it and run the relay and desktop agent locally today.
       </p>
 
-<pre><code>pnpm install
-pnpm --filter relay-server db:push
-pnpm dev:relay                        # in one terminal
-pnpm dev:agent /path/to/your/project  # in another</code></pre>
-
-      <p>
-        That second command prints a session ID and a QR code. Once the iOS app is live, you scan it and you're connected.
+<p>
+        The <a href="https://github.com/catancs/vibe-mobile#quickstart">Quickstart in the README</a> has the current steps. The desktop agent prints a session ID and a QR code; you scan it in the app and you're connected.
       </p>
 
       <h2>Why I'm sharing this</h2>
@@ -225,6 +224,8 @@ pnpm dev:agent /path/to/your/project  # in another</code></pre>
       <div class="footer-links">
         <a href="https://github.com/catancs" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/catalin-stefan-niculescu-9aa531197/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/catalinbuilds" target="_blank" rel="noopener">X</a>
+        <a href="https://substack.com/@catalinbuilds" target="_blank" rel="noopener">Substack</a>
       </div>
     </div>
   </footer>
